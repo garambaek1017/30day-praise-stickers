@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>30알 칭찬 스티커판</title>
+  <title>30알 칭찬 스티커판 & 랭킹</title>
   <style>
     /* 기본 공통 스타일 */
     :root {
@@ -33,6 +33,13 @@
       --primary: #ff4757;
       --primary-hover: #ff6b81;
       --berry-filled: #ff4757;
+    }
+
+    /* 🍌 바나나 테마 (백가람) */
+    .theme-banana {
+      --primary: #eab308;
+      --primary-hover: #ca8a04;
+      --berry-filled: #f59e0b;
     }
 
     * {
@@ -101,6 +108,12 @@
       background-color: #ff4757;
       color: white;
       box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+    }
+    .tab-btn.active-banana {
+      border-color: #eab308;
+      background-color: #eab308;
+      color: white;
+      box-shadow: 0 4px 10px rgba(234, 179, 8, 0.3);
     }
 
     /* 메인 보드 */
@@ -173,7 +186,7 @@
       background-color: var(--berry-filled);
       border-color: rgba(0, 0, 0, 0.15);
       color: white;
-      font-size: 1.2rem; /* 모양 기호(☆, ◆, ♥) 크기 */
+      font-size: 1.2rem;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15), inset 0 -3px 5px rgba(0, 0, 0, 0.2);
       animation: pop 0.2s ease-out;
     }
@@ -217,6 +230,113 @@
       height: 24px;
       text-align: center;
     }
+
+    /* 하단 실시간 랭킹 카드 */
+    .ranking-board {
+      background: var(--card-bg);
+      padding: 24px 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 460px;
+      margin-top: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ranking-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ranking-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ranking-subtitle {
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background-color: #f8fafc;
+      border: 1px solid #f1f5f9;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ranking-item.rank-1 {
+      background-color: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .rank-badge {
+      font-size: 1.2rem;
+      font-weight: 800;
+      width: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rank-info {
+      flex: 1;
+      margin: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rank-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .rank-count {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* 랭킹 프로그레스 바 색상 */
+    .bg-grape { background-color: #8a2be2; }
+    .bg-blueberry { background-color: #3b82f6; }
+    .bg-strawberry { background-color: #ff4757; }
+    .bg-banana { background-color: #eab308; }
   </style>
 </head>
 <body class="theme-grape">
@@ -230,6 +350,7 @@
     <button class="tab-btn active-grape" id="tabGrape" onclick="switchChild('오은서')">오은서 (🍇 포도 ☆)</button>
     <button class="tab-btn" id="tabBlueberry" onclick="switchChild('김주희')">김주희 (🫐 블루베리 ◆)</button>
     <button class="tab-btn" id="tabStrawberry" onclick="switchChild('이예린')">이예린 (🍓 딸기 ♥)</button>
+    <button class="tab-btn" id="tabBanana" onclick="switchChild('백가람')">백가람 (🍌 바나나 ◎)</button>
   </div>
 
   <!-- 메인 스티커 보드 -->
@@ -255,19 +376,32 @@
     </div>
   </div>
 
+  <!-- 실시간 랭킹 보드 -->
+  <div class="ranking-board">
+    <div class="ranking-header">
+      <div class="ranking-title">🏆 실시간 달성 랭킹</div>
+      <div class="ranking-subtitle">누가 제일 많이 했나?</div>
+    </div>
+    <div class="ranking-list" id="rankingList">
+      <!-- JavaScript로 랭킹 자동 생성 -->
+    </div>
+  </div>
+
   <script>
-    // 어린이별 설정 정보 (기호 아이콘 포함)
+    // 어린이별 설정 정보 (기호 아이콘 및 프로그레스바 테마)
     const config = {
-      '오은서': { theme: 'theme-grape', title: '🍇 포도', mark: '☆', activeClass: 'active-grape' },
-      '김주희': { theme: 'theme-blueberry', title: '🫐 블루베리', mark: '◆', activeClass: 'active-blueberry' },
-      '이예린': { theme: 'theme-strawberry', title: '🍓 딸기', mark: '♥', activeClass: 'active-strawberry' }
+      '오은서': { theme: 'theme-grape', title: '🍇 포도', mark: '☆', activeClass: 'active-grape', barClass: 'bg-grape', icon: '🍇' },
+      '김주희': { theme: 'theme-blueberry', title: '🫐 블루베리', mark: '◆', activeClass: 'active-blueberry', barClass: 'bg-blueberry', icon: '🫐' },
+      '이예린': { theme: 'theme-strawberry', title: '🍓 딸기', mark: '♥', activeClass: 'active-strawberry', barClass: 'bg-strawberry', icon: '🍓' },
+      '백가람': { theme: 'theme-banana', title: '🍌 바나나', mark: '◎', activeClass: 'active-banana', barClass: 'bg-banana', icon: '🍌' }
     };
 
     let currentChild = '오은서';
     let data = {
       '오은서': Array(30).fill(false),
       '김주희': Array(30).fill(false),
-      '이예린': Array(30).fill(false)
+      '이예린': Array(30).fill(false),
+      '백가람': Array(30).fill(false)
     };
 
     // 로컬 스토리지 불러오기
@@ -275,7 +409,8 @@
       const saved = localStorage.getItem('sticker_board_data_30_grid');
       if (saved) {
         try {
-          data = JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          data = { ...data, ...parsed }; // 새 인원 추가 대응
         } catch (e) {
           console.error("데이터 로드 실패", e);
         }
@@ -294,8 +429,8 @@
       document.getElementById('mainTitle').innerText = `${c.title} 스티커판`;
 
       // 탭 스타일 업데이트
-      ['오은서', '김주희', '이예린'].forEach(name => {
-        const btnMap = { '오은서': 'tabGrape', '김주희': 'tabBlueberry', '이예린': 'tabStrawberry' };
+      ['오은서', '김주희', '이예린', '백가람'].forEach(name => {
+        const btnMap = { '오은서': 'tabGrape', '김주희': 'tabBlueberry', '이예린': 'tabStrawberry', '백가람': 'tabBanana' };
         const btn = document.getElementById(btnMap[name]);
         if (name === currentChild) {
           btn.className = `tab-btn ${config[name].activeClass}`;
@@ -325,8 +460,6 @@
         const item = document.createElement('div');
         
         item.className = `berry ${isFilled ? 'active' : ''}`;
-        
-        // 스티커가 붙으면 지정된 기호(☆, ◆, ♥)를 표시, 안 붙었으면 숫자(1~30) 표시
         item.innerText = isFilled ? config[currentChild].mark : (idx + 1);
         
         item.onclick = () => toggleSticker(idx);
@@ -334,6 +467,7 @@
       }
 
       updateStatus();
+      renderRanking();
     }
 
     // 스티커 토글
@@ -345,7 +479,7 @@
 
     // 상태 업데이트
     function updateStatus() {
-      const filledCount = data[currentChild].filter(Boolean).length;
+      const filledCount = (data[currentChild] || []).filter(Boolean).length;
       document.getElementById('count').innerText = filledCount;
       document.getElementById('childName').innerText = `${currentChild}의 칭찬 스티커판`;
 
@@ -355,6 +489,41 @@
       } else {
         msgContainer.innerText = '';
       }
+    }
+
+    // 🏆 랭킹 그리기 함수
+    function renderRanking() {
+      const rankingList = document.getElementById('rankingList');
+      rankingList.innerHTML = '';
+
+      // 각 어린이별 달성 수 계산 및 배열 정렬
+      const ranks = Object.keys(config).map(name => {
+        const count = (data[name] || []).filter(Boolean).length;
+        return { name, count, ...config[name] };
+      }).sort((a, b) => b.count - a.count);
+
+      const rankBadges = ['🥇', '🥈', '🥉', '4️⃣'];
+
+      ranks.forEach((item, index) => {
+        const percent = Math.round((item.count / 30) * 100);
+        const rankItem = document.createElement('div');
+        rankItem.className = `ranking-item ${index === 0 ? 'rank-1' : ''}`;
+
+        rankItem.innerHTML = `
+          <div class="rank-badge">${rankBadges[index] || (index + 1)}</div>
+          <div class="rank-info">
+            <div class="rank-name-row">
+              <span>${item.icon} ${item.name}</span>
+              <span class="rank-count">${item.count}개 (${percent}%)</span>
+            </div>
+            <div class="progress-bg">
+              <div class="progress-bar ${item.barClass}" style="width: ${percent}%;"></div>
+            </div>
+          </div>
+        `;
+
+        rankingList.appendChild(rankItem);
+      });
     }
 
     // 탭 전환
@@ -393,8 +562,8 @@
       reader.onload = function(e) {
         try {
           const imported = JSON.parse(e.target.result);
-          if (imported['오은서'] && imported['김주희'] && imported['이예린']) {
-            data = imported;
+          if (imported['오은서']) {
+            data = { ...data, ...imported };
             saveData();
             renderBoard();
             alert("성공적으로 데이터를 불러왔습니다!");
