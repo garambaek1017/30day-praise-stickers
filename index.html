@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>30알 칭찬 스티커판</title>
+  <style>
+    /* 기본 공통 스타일 */
+    :root {
+      --bg-color: #f7f9fc;
+      --card-bg: #ffffff;
+      --text: #333333;
+      --berry-empty: #f0f2f5;
+      --berry-border: #ced4da;
+    }
+
+    /* 🍇 포도 테마 (오은서) */
+    .theme-grape {
+      --primary: #8a2be2;
+      --primary-hover: #7b1fa2;
+      --berry-filled: #9c27b0;
+    }
+
+    /* 🫐 블루베리 테마 (김주희) */
+    .theme-blueberry {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --berry-filled: #2563eb;
+    }
+
+    /* 🍓 딸기 테마 (이예린) */
+    .theme-strawberry {
+      --primary: #ff4757;
+      --primary-hover: #ff6b81;
+      --berry-filled: #ff4757;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      transition: background-color 0.3s ease;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: 1.8rem;
+    }
+
+    /* 어린이 선택 탭 */
+    .tab-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: 2px solid #ccc;
+      background-color: white;
+      color: #666;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active-grape {
+      border-color: #8a2be2;
+      background-color: #8a2be2;
+      color: white;
+      box-shadow: 0 4px 10px rgba(138, 43, 226, 0.3);
+    }
+    .tab-btn.active-blueberry {
+      border-color: #3b82f6;
+      background-color: #3b82f6;
+      color: white;
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    }
+    .tab-btn.active-strawberry {
+      border-color: #ff4757;
+      background-color: #ff4757;
+      color: white;
+      box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+    }
+
+    /* 메인 보드 */
+    .board {
+      background: var(--card-bg);
+      padding: 30px 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .status-container {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding: 0 5px;
+    }
+
+    .child-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+
+    .counter {
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 15px;
+    }
+
+    /* 6 x 5 네모난 격자 배치 */
+    .berry-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    /* 스티커 기본 모양 */
+    .berry {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background-color: var(--berry-empty);
+      border: 2px solid var(--berry-border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #888;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+      box-shadow: inset 0 -3px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .berry:hover {
+      transform: scale(1.08);
+    }
+
+    /* 스티커가 붙었을 때 (활성화 상태) */
+    .berry.active {
+      background-color: var(--berry-filled);
+      border-color: rgba(0, 0, 0, 0.15);
+      color: white;
+      font-size: 1.2rem; /* 모양 기호(☆, ◆, ♥) 크기 */
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15), inset 0 -3px 5px rgba(0, 0, 0, 0.2);
+      animation: pop 0.2s ease-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* 컨트롤 버튼 하단 */
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.85rem;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+
+    .reset-btn { background-color: #ff4d4f; color: white; }
+    .json-btn { background-color: #4b5563; color: white; }
+
+    /* 축하 메세지 */
+    .congratulations {
+      margin-top: 10px;
+      color: #2e7d32;
+      font-weight: bold;
+      font-size: 1.05rem;
+      height: 24px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="theme-grape">
+
+  <header>
+    <h1 id="mainTitle">🍇 참 잘했어요! 포도 스티커</h1>
+  </header>
+
+  <!-- 어린이 선택 탭 -->
+  <div class="tab-container">
+    <button class="tab-btn active-grape" id="tabGrape" onclick="switchChild('오은서')">오은서 (🍇 포도 ☆)</button>
+    <button class="tab-btn" id="tabBlueberry" onclick="switchChild('김주희')">김주희 (🫐 블루베리 ◆)</button>
+    <button class="tab-btn" id="tabStrawberry" onclick="switchChild('이예린')">이예린 (🍓 딸기 ♥)</button>
+  </div>
+
+  <!-- 메인 스티커 보드 -->
+  <div class="board">
+    <div class="status-container">
+      <div class="child-title" id="childName">오은서의 칭찬 스티커판</div>
+      <div class="counter" id="counterBox"><span id="count">0</span> / 30개</div>
+    </div>
+
+    <!-- 6x5 네모 격자 -->
+    <div class="berry-grid" id="berryGrid">
+      <!-- JavaScript로 30개 자동 생성 -->
+    </div>
+
+    <div class="congratulations" id="congratMessage"></div>
+
+    <!-- 기능 버튼 -->
+    <div class="controls">
+      <button class="btn reset-btn" onclick="resetCurrentBoard()">초기화</button>
+      <button class="btn json-btn" onclick="exportJSON()">JSON 저장</button>
+      <button class="btn json-btn" onclick="document.getElementById('fileInput').click()">JSON 불러오기</button>
+      <input type="file" id="fileInput" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </div>
+
+  <script>
+    // 어린이별 설정 정보 (기호 아이콘 포함)
+    const config = {
+      '오은서': { theme: 'theme-grape', title: '🍇 포도', mark: '☆', activeClass: 'active-grape' },
+      '김주희': { theme: 'theme-blueberry', title: '🫐 블루베리', mark: '◆', activeClass: 'active-blueberry' },
+      '이예린': { theme: 'theme-strawberry', title: '🍓 딸기', mark: '♥', activeClass: 'active-strawberry' }
+    };
+
+    let currentChild = '오은서';
+    let data = {
+      '오은서': Array(30).fill(false),
+      '김주희': Array(30).fill(false),
+      '이예린': Array(30).fill(false)
+    };
+
+    // 로컬 스토리지 불러오기
+    function loadData() {
+      const saved = localStorage.getItem('sticker_board_data_30_grid');
+      if (saved) {
+        try {
+          data = JSON.parse(saved);
+        } catch (e) {
+          console.error("데이터 로드 실패", e);
+        }
+      }
+    }
+
+    // 로컬 스토리지 저장
+    function saveData() {
+      localStorage.setItem('sticker_board_data_30_grid', JSON.stringify(data));
+    }
+
+    // 시각 요소 및 탭 테마 변경
+    function updateTheme() {
+      const c = config[currentChild];
+      document.body.className = c.theme;
+      document.getElementById('mainTitle').innerText = `${c.title} 스티커판`;
+
+      // 탭 스타일 업데이트
+      ['오은서', '김주희', '이예린'].forEach(name => {
+        const btnMap = { '오은서': 'tabGrape', '김주희': 'tabBlueberry', '이예린': 'tabStrawberry' };
+        const btn = document.getElementById(btnMap[name]);
+        if (name === currentChild) {
+          btn.className = `tab-btn ${config[name].activeClass}`;
+        } else {
+          btn.className = 'tab-btn';
+        }
+      });
+
+      // 카운터 색상 적용
+      const counterBox = document.getElementById('counterBox');
+      const primaryColor = getComputedStyle(document.body).getPropertyValue('--primary');
+      counterBox.style.backgroundColor = primaryColor + '18';
+      counterBox.style.color = primaryColor;
+    }
+
+    // 6x5 격자판 그리기
+    function renderBoard() {
+      updateTheme();
+      
+      const grid = document.getElementById('berryGrid');
+      grid.innerHTML = '';
+      
+      const isFilledList = data[currentChild] || Array(30).fill(false);
+
+      for (let idx = 0; idx < 30; idx++) {
+        const isFilled = isFilledList[idx];
+        const item = document.createElement('div');
+        
+        item.className = `berry ${isFilled ? 'active' : ''}`;
+        
+        // 스티커가 붙으면 지정된 기호(☆, ◆, ♥)를 표시, 안 붙었으면 숫자(1~30) 표시
+        item.innerText = isFilled ? config[currentChild].mark : (idx + 1);
+        
+        item.onclick = () => toggleSticker(idx);
+        grid.appendChild(item);
+      }
+
+      updateStatus();
+    }
+
+    // 스티커 토글
+    function toggleSticker(index) {
+      data[currentChild][index] = !data[currentChild][index];
+      saveData();
+      renderBoard();
+    }
+
+    // 상태 업데이트
+    function updateStatus() {
+      const filledCount = data[currentChild].filter(Boolean).length;
+      document.getElementById('count').innerText = filledCount;
+      document.getElementById('childName').innerText = `${currentChild}의 칭찬 스티커판`;
+
+      const msgContainer = document.getElementById('congratMessage');
+      if (filledCount === 30) {
+        msgContainer.innerText = `🎉 축하합니다! ${currentChild}의 30알 스티커판이 완성되었어요! 🎉`;
+      } else {
+        msgContainer.innerText = '';
+      }
+    }
+
+    // 탭 전환
+    function switchChild(name) {
+      currentChild = name;
+      renderBoard();
+    }
+
+    // 초기화
+    function resetCurrentBoard() {
+      if (confirm(`${currentChild} 어린이의 스티커판을 정말 초기화할까요?`)) {
+        data[currentChild] = Array(30).fill(false);
+        saveData();
+        renderBoard();
+      }
+    }
+
+    // JSON 파일 다운로드
+    function exportJSON() {
+      const jsonString = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonString], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "praise_stickers_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // JSON 파일 불러오기
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported['오은서'] && imported['김주희'] && imported['이예린']) {
+            data = imported;
+            saveData();
+            renderBoard();
+            alert("성공적으로 데이터를 불러왔습니다!");
+          } else {
+            alert("스티커 데이터 형식이 맞지 않습니다.");
+          }
+        } catch (err) {
+          alert("JSON 파일을 읽는 데 실패했습니다.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // 초기 실행
+    loadData();
+    renderBoard();
+  </script>
+</body>
+</html>
